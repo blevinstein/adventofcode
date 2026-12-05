@@ -5,6 +5,7 @@ yarn.lock
 .claude/
 
 **/target
+y2026/build
 **/input.txt
 **/input2.txt
 a.out

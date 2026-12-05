@@ -19,11 +19,13 @@ Advent of Code is an annual coding challenge with daily programming puzzles thro
 | 2023 | 📜 TypeScript, 📜 JavaScript | ✅ Completed |
 | 2024 | 🦀 Rust | ✅ Completed |
 | 2025 | 🦀 Rust | ✅ Completed |
+| 2026 | ✨ Gleam | In Progress |
 
 ## 🌟 Repository Structure
 
 Each year has its own directory containing daily puzzle solutions:
 - **2016, 2024, 2025** (`y20XX/`): Rust projects with `Cargo.toml`
+- **2026** (`y2026/`): Gleam project with `gleam.toml`
 - **2017, 2018, 2020, 2021**: Python scripts organized by day
 - **2022**: TypeScript solutions
 - **2023**: JavaScript solutions
@@ -31,5 +33,3 @@ Each year has its own directory containing daily puzzle solutions:
 ## 🎅 About
 
 These are my personal solutions written while learning and having fun with the puzzles. Happy Holidays! ☃️
-
-Note to self: Consider using Gleam for 2026?

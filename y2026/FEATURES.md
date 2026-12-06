@@ -15,3 +15,12 @@
 - `gleam/option`: `Option` and `unwrap`
 - `gleam/result`: `lazy_unwrap`
 - Printing with `gleam/io.println`; Erlang runtime reflection can display lists of printable integers as charlists
+
+## Day 2
+
+- Module constants with `const`
+- Case guards (`n if n > pos ->`)
+- `let assert Ok(...)` for irrefutable-in-practice `Result` extraction
+- `gleam/string`: `to_graphemes`
+- `gleam/dict`: `from_list`, `get`
+- `gleam/list`: `index_map`

@@ -1,0 +1,6 @@
+pre-commit:
+  jobs:
+    - name: gleam format
+      glob: "*.gleam"
+      run: gleam format {staged_files}
+      stage_fixed: true

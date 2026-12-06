@@ -45,15 +45,13 @@ fn try_code_length(
   |> list.index_map(fn(it, idx) { #(it, idx) })
   |> list.try_fold(dict.new(), fn(code_map: Dict(Int, String), kv) {
     let #(code, idx) = kv
-    use map_idx <- result.try(int.remainder(idx, code_length))
-    case dict.get(code_map, map_idx) {
-      Ok(existing) if Some(existing) == code || code == None -> Ok(code_map)
-      Ok(_) -> Error(Nil)
-      Error(_) ->
-        case code {
-          Some(new_code) -> Ok(dict.insert(code_map, map_idx, new_code))
-          None -> Ok(code_map)
-        }
+    let assert Ok(map_idx) = int.remainder(idx, code_length)
+    case dict.get(code_map, map_idx), code {
+      Ok(_), None -> Ok(code_map)
+      Ok(a), Some(b) if a == b -> Ok(code_map)
+      Ok(_), Some(_) -> Error(Nil)
+      Error(_), Some(new_code) -> Ok(dict.insert(code_map, map_idx, new_code))
+      Error(_), None -> Ok(code_map)
     }
   })
 }
@@ -79,7 +77,7 @@ pub fn main() -> Nil {
       |> string.to_graphemes
       |> list.map(fn(s) {
         case s {
-          s if s == "?" -> None
+          "?" -> None
           s -> Some(s)
         }
       })

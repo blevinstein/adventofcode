@@ -24,3 +24,25 @@
 - `gleam/string`: `to_graphemes`
 - `gleam/dict`: `from_list`, `get`
 - `gleam/list`: `index_map`
+
+## Day 3
+
+- `use` expressions (callback sugar) to flatten nested loops, with a user-defined `sum_over` helper that takes its callback last
+- `gleam/bool`: `guard` for early returns inside `use` blocks
+- `gleam/int`: `range` (an exclusive-end fold)
+- Boolean operators `&&`, `||`, `!` with short-circuiting
+- Typed function parameters and return types, including a generic `grid_at` over `t`
+- `glearray`: `from_list`, `get`, `length`
+- Block expressions (`let x = { ... }`) to scope a `use` chain
+
+## Day 4
+
+- Type aliases (`type Barcode = List(Option(String))`)
+- `gleam/option`: `Some` and `None` as constructor patterns
+- `case` with multiple subjects (`case a, b { Ok(_), None -> ... }`) and a guard on one branch
+- Matching string literals directly in `case` patterns
+- `panic as "message"`
+- `gleam/list`: `try_fold` (early exit on `Error`), `find_map` (first `Ok`), `flatten`, `append`, `new`, `length`
+- `gleam/dict`: `insert`
+- `gleam/int`: `remainder`
+- Unqualified imports of types and constructors (`import gleam/dict.{type Dict}`, `import gleam/option.{None, Some}`)

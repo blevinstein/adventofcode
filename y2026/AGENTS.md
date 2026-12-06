@@ -7,10 +7,10 @@ via Homebrew (`brew install gleam`, which pulls in Erlang and rebar3).
 
 - `src/hello_world.gleam`: hello world entrypoint
 - `src/aoc.gleam`: shared helpers (scaffolding), e.g. `read_input()`
-- `src/template.gleam`: blank day module that `bin/new-day` copies
+- `src/template.gleam`: blank day module that `scripts/new-day.sh` copies
 - `src/dayNN.gleam`: one module per day, each with a `pub fn main()`
 - `data/NN/`: `test_input.txt` (committed) and `input.txt` (gitignored)
-- `bin/new-day <day>`: creates the day module and data dir; downloads input
+- `scripts/new-day.sh <day>`: creates the day module and data dir; downloads input
   when `AOC_SESSION` is set
 
 ## Commands

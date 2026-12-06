@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Usage: bin/new-day <day>
+# Usage: scripts/new-day.sh <day>
 # Creates src/dayNN.gleam from the template and data/NN/, and downloads the
 # puzzle input when AOC_SESSION is set to your adventofcode.com session cookie.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-day_num=$((10#${1:?Usage: bin/new-day <day>}))
+day_num=$((10#${1:?Usage: scripts/new-day.sh <day>}))
 day=$(printf '%02d' "$day_num")
 
 mkdir -p "data/$day"

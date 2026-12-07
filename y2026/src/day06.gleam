@@ -25,13 +25,10 @@ fn dfs_dist(
     None,
     fn(shortest, s, path) {
       let path_len = list.length(path)
-      use <- bool.guard(
-        option.is_some(shortest) && path_len >= option.unwrap(shortest, 0),
-        #(shortest, aoc.StopBranch),
-      )
-      case predicate(s) {
-        True -> #(Some(path_len), aoc.StopBranch)
-        False -> #(shortest, aoc.Continue)
+      case shortest, predicate(s) {
+        Some(best), _ if path_len >= best -> #(shortest, aoc.StopBranch)
+        _, True -> #(Some(path_len), aoc.StopBranch)
+        _, False -> #(shortest, aoc.Continue)
       }
     },
     True,
@@ -41,6 +38,28 @@ fn dfs_dist(
 fn multiply(p: Point, m: #(Int, Int, Int, Int)) -> Point {
   let #(dxx, dxy, dyx, dyy) = m
   Point(p.x * dxx + p.y * dyx, p.x * dxy + p.y * dyy)
+}
+
+// position of a node in grid space, given two adjacent corners at distance
+// `grid_side` apart:
+//   first_dist = x + y
+//   second_dist = y + (grid_side - x)
+//   x = (first_dist - second_dist + grid_side) / 2
+//   y = (first_dist + second_dist - grid_side) / 2
+fn grid_position(
+  graph: Dict(Int, List(Int)),
+  id: Int,
+  first_corner: Int,
+  second_corner: Int,
+  grid_side: Int,
+) -> Point {
+  let assert Some(first_dist) = dfs_dist(graph, id, fn(s) { s == first_corner })
+  let assert Some(second_dist) =
+    dfs_dist(graph, id, fn(s) { s == second_corner })
+  Point(
+    { first_dist - second_dist + grid_side } / 2,
+    { first_dist + second_dist - grid_side } / 2,
+  )
 }
 
 pub fn main() -> Nil {
@@ -95,9 +114,7 @@ pub fn main() -> Nil {
   // find the center node by finding the node with the longest distance to the nearest edge
   let edge_dist: Dict(Int, Int) =
     graph
-    |> dict.to_list
-    |> list.map(fn(entry) {
-      let #(num, _) = entry
+    |> dict.map_values(fn(num, _) {
       let assert Some(distance_to_edge) =
         aoc.dfs(
           num,
@@ -109,26 +126,20 @@ pub fn main() -> Nil {
           None,
           fn(shortest, s, path) {
             let path_len = list.length(path)
-            use <- bool.guard(
-              option.is_some(shortest)
-                && path_len >= option.unwrap(shortest, -1),
-              #(shortest, aoc.StopBranch),
-            )
-            case set.contains(edges, s) {
-              True -> #(Some(path_len), aoc.StopBranch)
-              False -> #(shortest, aoc.Continue)
+            case shortest, set.contains(edges, s) {
+              Some(best), _ if path_len >= best -> #(shortest, aoc.StopBranch)
+              _, True -> #(Some(path_len), aoc.StopBranch)
+              _, False -> #(shortest, aoc.Continue)
             }
           },
           True,
         )
-      #(num, distance_to_edge)
+      distance_to_edge
     })
-    |> dict.from_list
   let assert Ok(#(center, _center_dist)) =
     edge_dist
     |> dict.to_list
-    |> list.sort(fn(a, b) { int.compare(b.1, a.1) })
-    |> list.first
+    |> list.max(fn(a, b) { int.compare(a.1, b.1) })
   io.println(int.to_string(center))
 
   // part 2
@@ -207,31 +218,18 @@ pub fn main() -> Nil {
       }
     })
 
-  let get_original_pos = fn(id) {
-    let assert Some(first_dist) =
-      dfs_dist(graph, id, fn(s) { s == first_corner })
-    let assert Some(second_dist) =
-      dfs_dist(graph, id, fn(s) { s == second_corner })
-    // first_dist = x + y
-    // second_dist = y + (S - x)
-    // x = (first_dist - second_dist + S) / 2
-    // y = (first_dist + second_dist - S) / 2
-    Point(
-      { first_dist - second_dist + grid_side } / 2,
-      { first_dist + second_dist - grid_side } / 2,
-    )
-  }
+  let original_pos = grid_position(
+    graph,
+    _,
+    first_corner,
+    second_corner,
+    grid_side,
+  )
 
   // use the two corners to get the position of each assigned point in grid space
   let assigned_original: Dict(Int, Point) =
-    assigned
-    |> dict.to_list
-    |> list.map(fn(kv) {
-      let #(id, _) = kv
-      #(id, get_original_pos(id))
-    })
-    |> dict.from_list
-  let target_original = get_original_pos(target)
+    dict.map_values(assigned, fn(id, _) { original_pos(id) })
+  let target_original = original_pos(target)
 
   //echo assigned
   //echo assigned_original
@@ -294,16 +292,14 @@ pub fn main() -> Nil {
   let translation = point.sub(p1_assigned, multiply(p1_original, matrix))
 
   let assigned_actual =
-    assigned_original
-    |> dict.to_list
-    |> list.map(fn(entry) {
-      let #(id, original) = entry
-      #(id, point.add(translation, multiply(original, matrix)))
+    dict.map_values(assigned_original, fn(_, original) {
+      point.add(translation, multiply(original, matrix))
     })
-    |> dict.from_list
   let target_actual = point.add(translation, multiply(target_original, matrix))
   echo assigned_actual
-  echo target_actual
+  io.println(
+    int.to_string(target_actual.x) <> "," <> int.to_string(target_actual.y),
+  )
 
   Nil
 }

@@ -46,3 +46,34 @@
 - `gleam/dict`: `insert`
 - `gleam/int`: `remainder`
 - Unqualified imports of types and constructors (`import gleam/dict.{type Dict}`, `import gleam/option.{None, Some}`)
+
+## Day 5
+
+- Custom types with several variants and labelled fields (`type Button { Append(digit: Int) ... Octal ... }`), including variants with no fields, and a `pub type` enum (`SearchAction`)
+- String prefix patterns (`"*" <> num_str ->`) in `case`
+- Exact-length list patterns on a `string.split` result (`[from_str, to_str]`, `[num_str]`)
+- Writing a generic higher-order function in the shared `aoc` module: type variables (`s`, `a`) and function-typed parameters (`neighbors: fn(s) -> List(s)`)
+- Tail-recursive loop with an explicit stack and accumulator parameters, popping with a nested pattern (`let assert [[current_state, ..path], ..stack] = stack`)
+- Case guard using negation and `||` (`Ok(d) if !depth_aware || d <= current_depth`)
+- Integer division with `/`, and digit separators in numeric literals (`10_000`)
+- `gleam/string`: `drop_start`, `drop_end`, `replace`
+- `gleam/int`: `to_base8`, `sum`
+- `gleam/result`: `unwrap`
+- `gleam/set`: `Set`, `new`, `insert`, `to_list`
+- `gleam/list`: `contains`
+
+## Day 6
+
+- Multiple modules: a `point.gleam` record type whose type and constructor share a name (`type Point { Point(x: Int, y: Int) }`), imported with `import point.{type Point, Point}`
+- Record field access with `.x` and `.y`, and constructing records positionally
+- Function captures with `_` (`grid_position(graph, _, first_corner, ...)`)
+- Passing functions as arguments (`predicate: fn(Int) -> Bool`) and returning an `Option` accumulator
+- Option pattern with a guard inside a multi-subject `case` (`Some(best), _ if path_len >= best ->`)
+- Tuples used as a small matrix, destructured with `let #(dxx, dxy, dyx, dyy) = m`
+- `let assert Some(...)` in addition to `let assert Ok(...)`
+- Unary negation (`-x`)
+- `echo` for debug printing
+- `gleam/string`: `split_once`
+- `gleam/list`: `flat_map`, `filter_map`, `max`, `first`
+- `gleam/dict`: `map_values`
+- `gleam/int`: `absolute_value`, `min`, `max`

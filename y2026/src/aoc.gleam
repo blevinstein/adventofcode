@@ -22,6 +22,10 @@ pub fn read_input() -> String {
   }
 }
 
+pub fn check_flag(flag) -> Bool {
+  list.contains(argv.load().arguments, flag)
+}
+
 pub type SearchAction {
   Continue
   StopBranch

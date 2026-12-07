@@ -1,37 +1,14 @@
 import aoc
-import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/io
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
-import gleam/set.{type Set}
 import gleam/string
 
 type Barcode =
   List(Option(String))
-
-fn barcode_to_string(barcode: Barcode) -> String {
-  barcode
-  |> list.map(fn(it) {
-    case it {
-      Some(s) -> s
-      None -> "?"
-    }
-  })
-  |> string.join("")
-}
-
-fn take_every(array: List(a), nth: Int) -> List(a) {
-  array
-  |> list.index_map(fn(item, idx) { #(item, idx) })
-  |> list.filter(fn(kv) {
-    let #(_, idx) = kv
-    int.remainder(idx, nth) == Ok(0)
-  })
-  |> list.map(fn(kv) { kv.0 })
-}
 
 fn range(from: Int, to: Int) -> List(Int) {
   int.range(from, to, list.new(), fn(acc, i) { list.append(acc, [i]) })

@@ -1,0 +1,105 @@
+import aoc
+import gleam/list
+import search_support.{
+  act_on, binary_tree, distinct_sorted, graph, limit_depth, visit,
+}
+
+// Tree used by several tests:
+//        0
+//      /   \
+//     1     2
+//    / \   / \
+//   3   4 5   6
+
+fn tree_to_depth_two(state: Int) -> List(Int) {
+  case state < 3 {
+    True -> binary_tree(state)
+    False -> []
+  }
+}
+
+pub fn single_state_is_visited_once_test() {
+  let visited = aoc.dfs(0, fn(_) { [] }, [], visit, True)
+  assert visited == [0]
+}
+
+pub fn visits_every_reachable_state_test() {
+  let visited = aoc.dfs(0, tree_to_depth_two, [], visit, True)
+  assert distinct_sorted(visited) == [0, 1, 2, 3, 4, 5, 6]
+}
+
+pub fn initial_acc_is_threaded_through_reducer_test() {
+  let total =
+    aoc.dfs(
+      0,
+      tree_to_depth_two,
+      100,
+      fn(sum, state, _) { #(sum + state, aoc.Continue) },
+      True,
+    )
+  assert total == 121
+}
+
+pub fn path_is_newest_first_and_excludes_current_state_test() {
+  let paths =
+    aoc.dfs(
+      0,
+      graph([#(0, [1]), #(1, [2])]),
+      [],
+      fn(paths, state, path) { #([#(state, path), ..paths], aoc.Continue) },
+      True,
+    )
+  assert list.reverse(paths) == [#(0, []), #(1, [0]), #(2, [1, 0])]
+}
+
+pub fn stop_branch_skips_only_that_subtree_test() {
+  let visited =
+    aoc.dfs(0, tree_to_depth_two, [], act_on([1], aoc.StopBranch), True)
+  assert distinct_sorted(visited) == [0, 1, 2, 5, 6]
+}
+
+pub fn stop_all_ends_the_search_test() {
+  let visited =
+    aoc.dfs(0, tree_to_depth_two, [], act_on([1], aoc.StopAll), True)
+  assert list.first(visited) == Ok(1)
+}
+
+pub fn stop_branch_bounds_an_infinite_search_test() {
+  let visited = aoc.dfs(0, binary_tree, [], limit_depth(2), True)
+  assert distinct_sorted(visited) == [0, 1, 2, 3, 4, 5, 6]
+}
+
+pub fn shared_descendant_is_visited_once_test() {
+  let diamond = graph([#(0, [1, 2]), #(1, [3]), #(2, [3])])
+  let visited = aoc.dfs(0, diamond, [], visit, True)
+  assert distinct_sorted(visited) == [0, 1, 2, 3]
+  assert list.count(visited, fn(state) { state == 3 }) == 1
+}
+
+pub fn cycle_terminates_test() {
+  let visited = aoc.dfs(0, graph([#(0, [1]), #(1, [0])]), [], visit, True)
+  assert list.reverse(visited) == [0, 1]
+}
+
+// 3 is first reached at depth 2 (via 1), where it may not expand, and again
+// at depth 1 (directly from 0). The second arrival is shallower, so its
+// child 4 must still be found.
+pub fn shallower_arrival_is_re_expanded_under_depth_limit_test() {
+  let edges = graph([#(0, [1, 3]), #(1, [3]), #(3, [4])])
+  let visited = aoc.dfs(0, edges, [], limit_depth(2), True)
+  assert distinct_sorted(visited) == [0, 1, 3, 4]
+}
+
+// Without depth awareness, a state is expanded only on its first arrival, so
+// the shallower arrival at 3 is skipped and 4 is never found.
+pub fn state_only_mode_expands_each_state_once_test() {
+  let edges = graph([#(0, [1, 3]), #(1, [3]), #(3, [4])])
+  let visited = aoc.dfs(0, edges, [], limit_depth(2), False)
+  assert distinct_sorted(visited) == [0, 1, 3]
+  assert list.count(visited, fn(state) { state == 3 }) == 1
+}
+
+pub fn state_only_mode_visits_every_reachable_state_test() {
+  let visited = aoc.dfs(0, tree_to_depth_two, [], visit, False)
+  assert distinct_sorted(visited) == [0, 1, 2, 3, 4, 5, 6]
+}

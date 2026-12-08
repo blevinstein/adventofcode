@@ -77,3 +77,17 @@
 - `gleam/list`: `flat_map`, `filter_map`, `max`, `first`
 - `gleam/dict`: `map_values`
 - `gleam/int`: `absolute_value`, `min`, `max`
+
+## Day 7
+
+- `assert` expressions for invariants (`assert scalar != 0`, `assert dict.size(terms) == 1`), alongside `let assert`
+- `use` with `result.try` to chain fallible steps, destructuring a tuple pattern in the `use` binding (`use #(x_str, y_str) <- result.try(...)`)
+- `pub const` holding a record (`pub const zero = Point(0, 0)`)
+- Structural `==` on records (`k == point.zero`)
+- Unqualified imports of constructors from another module (`import gleam/list.{Continue, Stop}`)
+- `gleam/list`: `fold_until` with `ContinueOrStop` (`Continue`/`Stop`), `all`
+- Writing a reusable looping helper (`aoc.loop`) whose step function returns `ContinueOrStop`, replacing a bounded `range` loop
+- Modeling a linear system as data: a custom type holding a `Dict` of coefficients, with `mul`/`add`/`div`/`simplify` operations and pivot-based elimination
+- Third-party package from the wider ecosystem: `gleam_community/maths` (`maths.gcd`)
+- `gleam/dict`: `size`, `keys`, `values`, `has_key`
+- `gleam/set`: `fold`, `size`

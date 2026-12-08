@@ -25,13 +25,6 @@ Run from `y2026/`:
 - `gleam check` type-checks without building
 - `gleam add <package>` adds a dependency
 
-## Dependencies
-
-- `simplifile`: file IO (the stdlib has none)
-- `argv`: command-line arguments
-- `glearray`: arrays with indexed access
-- `gleam_stdlib` is held below 1.3.0 until that release is at least 7 days old.
-
 ## Documentation links
 
 - Language tour: https://tour.gleam.run

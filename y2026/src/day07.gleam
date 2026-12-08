@@ -3,9 +3,11 @@ import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list.{Continue, Stop}
+import gleam/result
 import gleam/set
 import gleam/string
-import point.{type Point, Point}
+import gleam_community/maths
+import point.{type Point}
 
 type Instruction {
   At(Point)
@@ -16,6 +18,60 @@ type Instruction {
 type Equation {
   // 0 == p + sum(dict[s] * i)
   Equation(Point, Dict(String, Int))
+}
+
+fn is_zero(self: Equation) -> Bool {
+  let Equation(k, terms) = self
+  k == point.zero && dict.size(terms) == 0
+}
+
+fn mul(e: Equation, scalar: Int) {
+  let Equation(k, terms) = e
+  Equation(
+    point.mul(k, scalar),
+    dict.map_values(terms, fn(_, v) { v * scalar }),
+  )
+}
+
+fn div(e: Equation, scalar: Int) -> Equation {
+  let Equation(k, terms) = e
+  assert scalar != 0
+  assert list.all(dict.values(terms), fn(c) {
+    let assert Ok(rem) = int.remainder(c, scalar)
+    rem == 0
+  })
+  Equation(
+    point.div(k, scalar),
+    dict.map_values(terms, fn(_, v) { v / scalar }),
+  )
+}
+
+fn add(a: Equation, b: Equation) {
+  let Equation(a_k, a_terms) = a
+  let Equation(b_k, b_terms) = b
+  let all_keys =
+    list.append(dict.keys(a_terms), dict.keys(b_terms))
+    |> set.from_list
+  Equation(
+    point.add(a_k, b_k),
+    set.fold(all_keys, dict.new(), fn(acc, id) {
+      let result =
+        {
+          a_terms
+          |> dict.get(id)
+          |> result.unwrap(0)
+        }
+        + {
+          b_terms
+          |> dict.get(id)
+          |> result.unwrap(0)
+        }
+      case result {
+        0 -> acc
+        _ -> dict.insert(acc, id, result)
+      }
+    }),
+  )
 }
 
 fn range(from: Int, to: Int) -> List(Int) {
@@ -41,6 +97,84 @@ fn parse_instruction(raw_instruction: String) -> Instruction {
   }
 }
 
+fn to_equation(x: String, instruction: Instruction) -> Equation {
+  case instruction {
+    // x = p  =>> p - x = 0
+    At(p) -> Equation(p, dict.from_list([#(x, -1)]))
+    // (a + b) / 2 = x =>> a + b - 2 * x = 0
+    Between(a, b) ->
+      Equation(point.zero, dict.from_list([#(x, -2), #(a, 1), #(b, 1)]))
+    // x = a + o =>> a + o - x = 0
+    Offset(a, offset) -> Equation(offset, dict.from_list([#(x, -1), #(a, 1)]))
+  }
+}
+
+fn simplify(self: Equation) -> Equation {
+  let Equation(k, terms) = self
+  let coefficients = [
+    k.x,
+    k.y,
+    ..{
+      terms
+      |> dict.to_list
+      |> list.map(fn(entry) { entry.1 })
+    }
+  ]
+  let assert Ok(first_coef) = list.first(coefficients)
+  let divisor = list.fold(coefficients, first_coef, maths.gcd)
+  case divisor {
+    0 -> self
+    _ -> div(self, divisor)
+  }
+}
+
+fn solve(equations: List(Equation), label: String) -> Point {
+  let final_equations =
+    aoc.loop(equations, fn(equations) {
+      let equation_count = list.length(equations)
+      //echo equation_count
+      use <- bool.guard(equation_count == 1, Stop(equations))
+      let assert [pivot_equation, ..rest] = equations
+      let Equation(_k, terms) = pivot_equation
+      let assert Ok(#(pivot, pivot_coef)) =
+        terms
+        |> dict.to_list
+        |> list.first
+
+      //echo pivot
+
+      // short-circuit if we picked the label as our pivot
+      use <- bool.guard(
+        pivot == label,
+        Continue(list.append(rest, [pivot_equation])),
+      )
+
+      Continue(
+        rest
+        |> list.filter_map(fn(equation) {
+          let Equation(_k, terms) = equation
+          case dict.get(terms, pivot) {
+            Ok(e_coef) -> {
+              let e_scaled = mul(equation, -pivot_coef)
+              let pivot_scaled = mul(pivot_equation, e_coef)
+              let new_equation = simplify(add(e_scaled, pivot_scaled))
+              case is_zero(new_equation) {
+                True -> Error(Nil)
+                False -> Ok(new_equation)
+              }
+            }
+            Error(_) -> Ok(equation)
+          }
+        }),
+      )
+    })
+  let assert Ok(final_equation) = list.first(final_equations)
+  let Equation(final_k, final_terms) = final_equation
+  assert dict.size(final_terms) == 1
+  let assert Ok(label_coef) = dict.get(final_terms, label)
+  point.div(final_k, -label_coef)
+}
+
 pub fn main() -> Nil {
   let input: List(#(String, Instruction)) =
     aoc.read_input()
@@ -51,15 +185,7 @@ pub fn main() -> Nil {
       #(id, parse_instruction(raw_instruction))
     })
 
-  let input_size =
-    set.size(
-      input
-      |> list.map(fn(entry) {
-        let #(id, _) = entry
-        entry
-      })
-      |> set.from_list,
-    )
+  let input_size = list.length(input)
 
   // part 1
   // topo sort!
@@ -104,8 +230,15 @@ pub fn main() -> Nil {
   echo dict.get(values, "SHOVEL")
 
   // part 2
-  // convert remaining input terms to equations
-  // identify the unknowns (which ids have no instruction)
+  // convert instructions to equations
+  let equations =
+    list.map(input, fn(entry) {
+      let #(id, inst) = entry
+      to_equation(id, inst)
+    })
+  //echo equations
+
+  echo solve(equations, "X")
   // find the equation that defines X
   // try to find other equations to cancel out the unknowns
 

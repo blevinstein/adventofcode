@@ -1,7 +1,7 @@
 import argv
 import gleam/bool
 import gleam/dict.{type Dict}
-import gleam/list
+import gleam/list.{type ContinueOrStop}
 import simplifile
 
 /// Reads the file named by the first command-line argument.
@@ -84,5 +84,12 @@ fn dfs_internal(
         StopAll -> acc
       }
     }
+  }
+}
+
+pub fn loop(acc: a, step: fn(a) -> ContinueOrStop(a)) {
+  case step(acc) {
+    list.Continue(v) -> loop(v, step)
+    list.Stop(v) -> v
   }
 }

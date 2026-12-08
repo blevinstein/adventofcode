@@ -7,6 +7,8 @@ pub type Point {
   Point(x: Int, y: Int)
 }
 
+pub const zero = Point(0, 0)
+
 pub fn add(a: Point, b: Point) -> Point {
   Point(a.x + b.x, a.y + b.y)
 }

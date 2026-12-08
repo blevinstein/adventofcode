@@ -1,5 +1,7 @@
 import gleam/int
 import gleam/list
+import gleam/result
+import gleam/string
 
 pub type Point {
   Point(x: Int, y: Int)
@@ -13,8 +15,35 @@ pub fn sub(a: Point, b: Point) -> Point {
   Point(a.x - b.x, a.y - b.y)
 }
 
+pub fn mul(p: Point, s: Int) -> Point {
+  Point(p.x * s, p.y * s)
+}
+
+pub fn div(p: Point, s: Int) -> Point {
+  Point(p.x / s, p.y / s)
+}
+
 pub fn manhattan_dist(self: Point) -> Int {
   int.absolute_value(self.x) + int.absolute_value(self.y)
+}
+
+pub fn parse(s: String) -> Result(Point, Nil) {
+  use #(x_str, y_str) <- result.try(
+    s
+    |> string.trim
+    |> string.split_once(","),
+  )
+  use x <- result.try(
+    x_str
+    |> string.trim
+    |> int.parse,
+  )
+  use y <- result.try(
+    y_str
+    |> string.trim
+    |> int.parse,
+  )
+  Ok(Point(x, y))
 }
 
 pub fn range(a: Point, b: Point) -> List(Point) {

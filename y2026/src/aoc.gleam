@@ -87,9 +87,13 @@ fn dfs_internal(
   }
 }
 
-pub fn loop(acc: a, step: fn(a) -> ContinueOrStop(a)) {
-  case step(acc) {
-    list.Continue(v) -> loop(v, step)
+pub fn loop(acc: a, step: fn(a, Int) -> ContinueOrStop(a)) {
+  loop_internal(acc, step, 0)
+}
+
+fn loop_internal(acc: a, step: fn(a, Int) -> ContinueOrStop(a), step_num: Int) {
+  case step(acc, step_num) {
+    list.Continue(v) -> loop_internal(v, step, step_num + 1)
     list.Stop(v) -> v
   }
 }

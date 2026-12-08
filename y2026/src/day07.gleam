@@ -2,6 +2,7 @@ import aoc
 import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/int
+import gleam/io
 import gleam/list.{Continue, Stop}
 import gleam/result
 import gleam/set
@@ -130,7 +131,7 @@ fn simplify(self: Equation) -> Equation {
 
 fn solve(equations: List(Equation), label: String) -> Point {
   let final_equations =
-    aoc.loop(equations, fn(equations) {
+    aoc.loop(equations, fn(equations, _) {
       let equation_count = list.length(equations)
       //echo equation_count
       use <- bool.guard(equation_count == 1, Stop(equations))
@@ -227,7 +228,7 @@ pub fn main() -> Nil {
         }),
       )
     })
-  echo dict.get(values, "SHOVEL")
+  io.println(string.inspect(dict.get(values, "SHOVEL")))
 
   // part 2
   // convert instructions to equations

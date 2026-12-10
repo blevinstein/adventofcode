@@ -92,8 +92,8 @@ pub fn main() -> Nil {
       fn(acc, state, path) {
         let acc = set.insert(acc, state)
         case list.length(path) {
-          3 -> #(acc, aoc.StopBranch)
-          _ -> #(acc, aoc.Continue)
+          3 -> aoc.StopBranch(acc)
+          _ -> aoc.Continue(acc)
         }
       },
       True,
@@ -117,10 +117,10 @@ pub fn main() -> Nil {
         case state < 10_000 {
           True -> {
             //echo "size=" <> int.to_string(set.size(acc))
-            #(set.insert(acc, state), aoc.Continue)
+            aoc.Continue(set.insert(acc, state))
           }
           False -> {
-            #(acc, aoc.StopBranch)
+            aoc.StopBranch(acc)
           }
         }
       },

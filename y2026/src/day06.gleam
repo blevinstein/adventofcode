@@ -26,9 +26,9 @@ fn dfs_dist(
     fn(shortest, s, path) {
       let path_len = list.length(path)
       case shortest, predicate(s) {
-        Some(best), _ if path_len >= best -> #(shortest, aoc.StopBranch)
-        _, True -> #(Some(path_len), aoc.StopBranch)
-        _, False -> #(shortest, aoc.Continue)
+        Some(best), _ if path_len >= best -> aoc.StopBranch(shortest)
+        _, True -> aoc.StopBranch(Some(path_len))
+        _, False -> aoc.Continue(shortest)
       }
     },
     True,
@@ -127,9 +127,9 @@ pub fn main() -> Nil {
           fn(shortest, s, path) {
             let path_len = list.length(path)
             case shortest, set.contains(edges, s) {
-              Some(best), _ if path_len >= best -> #(shortest, aoc.StopBranch)
-              _, True -> #(Some(path_len), aoc.StopBranch)
-              _, False -> #(shortest, aoc.Continue)
+              Some(best), _ if path_len >= best -> aoc.StopBranch(shortest)
+              _, True -> aoc.StopBranch(Some(path_len))
+              _, False -> aoc.Continue(shortest)
             }
           },
           True,
@@ -195,14 +195,12 @@ pub fn main() -> Nil {
       dict.new(),
       fn(dist_map, s, path) {
         let path_len = list.length(path)
-        use <- bool.guard(!list.contains(corners, s), #(dist_map, aoc.Continue))
+        use <- bool.guard(!list.contains(corners, s), aoc.Continue(dist_map))
         case dict.get(dist_map, s) {
-          Error(_) -> #(dict.insert(dist_map, s, path_len), aoc.Continue)
-          Ok(d) if d > path_len -> #(
-            dict.insert(dist_map, s, path_len),
-            aoc.Continue,
-          )
-          _ -> #(dist_map, aoc.Continue)
+          Error(_) -> aoc.Continue(dict.insert(dist_map, s, path_len))
+          Ok(d) if d > path_len ->
+            aoc.Continue(dict.insert(dist_map, s, path_len))
+          _ -> aoc.Continue(dist_map)
         }
       },
       True,

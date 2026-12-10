@@ -2,6 +2,7 @@ import argv
 import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/list.{type ContinueOrStop}
+import gleam/option.{None, Some}
 import simplifile
 
 /// Reads the file named by the first command-line argument.
@@ -26,10 +27,10 @@ pub fn check_flag(flag) -> Bool {
   list.contains(argv.load().arguments, flag)
 }
 
-pub type SearchAction {
-  Continue
-  StopBranch
-  StopAll
+pub type SearchAction(a) {
+  Continue(a)
+  StopBranch(a)
+  StopAll(a)
 }
 
 // tail recursive DFS implementation
@@ -37,7 +38,7 @@ pub fn dfs(
   initial_state: s,
   neighbors: fn(s) -> List(s),
   initial_acc: a,
-  visit: fn(a, s, List(s)) -> #(a, SearchAction),
+  visit: fn(a, s, List(s)) -> SearchAction(a),
   depth_aware: Bool,
 ) -> a {
   dfs_internal(
@@ -53,7 +54,7 @@ pub fn dfs(
 fn dfs_internal(
   neighbors: fn(s) -> List(s),
   acc: a,
-  visit: fn(a, s, List(s)) -> #(a, SearchAction),
+  visit: fn(a, s, List(s)) -> SearchAction(a),
   depth_seen: Dict(s, Int),
   stack: List(List(s)),
   depth_aware: Bool,
@@ -67,9 +68,9 @@ fn dfs_internal(
     }
     _ -> {
       let depth_seen = dict.insert(depth_seen, current_state, current_depth)
-      let #(acc, action) = visit(acc, current_state, path)
-      case action {
-        Continue -> {
+      let outcome = visit(acc, current_state, path)
+      case outcome {
+        Continue(acc) -> {
           let current_neighbors = neighbors(current_state)
           let neighbor_paths =
             list.map(current_neighbors, fn(new_state) {
@@ -78,10 +79,10 @@ fn dfs_internal(
           let stack = list.append(neighbor_paths, stack)
           dfs_internal(neighbors, acc, visit, depth_seen, stack, depth_aware)
         }
-        StopBranch -> {
+        StopBranch(acc) -> {
           dfs_internal(neighbors, acc, visit, depth_seen, stack, depth_aware)
         }
-        StopAll -> acc
+        StopAll(acc) -> acc
       }
     }
   }
@@ -95,5 +96,25 @@ fn loop_internal(acc: a, step: fn(a, Int) -> ContinueOrStop(a), step_num: Int) {
   case step(acc, step_num) {
     list.Continue(v) -> loop_internal(v, step, step_num + 1)
     list.Stop(v) -> v
+  }
+}
+
+pub fn multimap_from_list(entries: List(#(k, v))) -> Dict(k, List(v)) {
+  entries
+  |> list.fold(dict.new(), fn(acc, entry) {
+    let #(k, v) = entry
+    dict.upsert(acc, k, fn(old_v) {
+      case old_v {
+        Some(vs) -> [v, ..vs]
+        None -> [v]
+      }
+    })
+  })
+}
+
+pub fn or_die(r: Result(a, e)) -> a {
+  case r {
+    Ok(result) -> result
+    Error(_) -> panic
   }
 }

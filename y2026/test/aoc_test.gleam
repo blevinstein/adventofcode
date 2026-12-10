@@ -34,7 +34,7 @@ pub fn initial_acc_is_threaded_through_reducer_test() {
       0,
       tree_to_depth_two,
       100,
-      fn(sum, state, _) { #(sum + state, aoc.Continue) },
+      fn(sum, state, _) { aoc.Continue(sum + state) },
       True,
     )
   assert total == 121
@@ -46,7 +46,7 @@ pub fn path_is_newest_first_and_excludes_current_state_test() {
       0,
       graph([#(0, [1]), #(1, [2])]),
       [],
-      fn(paths, state, path) { #([#(state, path), ..paths], aoc.Continue) },
+      fn(paths, state, path) { aoc.Continue([#(state, path), ..paths]) },
       True,
     )
   assert list.reverse(paths) == [#(0, []), #(1, [0]), #(2, [1, 0])]

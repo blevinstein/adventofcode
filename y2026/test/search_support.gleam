@@ -20,20 +20,20 @@ pub fn visit(
   visited: List(Int),
   state: Int,
   _path: List(Int),
-) -> #(List(Int), aoc.SearchAction) {
-  #([state, ..visited], aoc.Continue)
+) -> aoc.SearchAction(List(Int)) {
+  aoc.Continue([state, ..visited])
 }
 
 /// Wraps a reducer's action so the given states return `action` instead.
 pub fn act_on(
   states: List(Int),
-  action: aoc.SearchAction,
-) -> fn(List(Int), Int, List(Int)) -> #(List(Int), aoc.SearchAction) {
-  fn(visited, state, path) {
-    let #(visited, default) = visit(visited, state, path)
+  action: fn(List(Int)) -> aoc.SearchAction(List(Int)),
+) -> fn(List(Int), Int, List(Int)) -> aoc.SearchAction(List(Int)) {
+  fn(visited, state, _path) {
+    let visited = [state, ..visited]
     case list.contains(states, state) {
-      True -> #(visited, action)
-      False -> #(visited, default)
+      True -> action(visited)
+      False -> aoc.Continue(visited)
     }
   }
 }
@@ -41,12 +41,12 @@ pub fn act_on(
 /// Wraps `visit` so states at `depth` (path length) are not expanded.
 pub fn limit_depth(
   depth: Int,
-) -> fn(List(Int), Int, List(Int)) -> #(List(Int), aoc.SearchAction) {
+) -> fn(List(Int), Int, List(Int)) -> aoc.SearchAction(List(Int)) {
   fn(visited, state, path) {
-    let #(visited, _) = visit(visited, state, path)
+    let visited = [state, ..visited]
     case list.length(path) >= depth {
-      True -> #(visited, aoc.StopBranch)
-      False -> #(visited, aoc.Continue)
+      True -> aoc.StopBranch(visited)
+      False -> aoc.Continue(visited)
     }
   }
 }

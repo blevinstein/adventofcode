@@ -109,3 +109,21 @@
 - `gleam/dict`: `fold`
 - `gleam/set`: `contains`
 - Debugging a long-running search: `echo` of intermediate state and `gleam run -m <module> -- <file>` on small inputs
+
+## Day 10
+
+- Modelling grid cells as an enum (`type Square { Path Crystal Robot Shelter }`), with `parse_square` and `square_to_string` converting at the boundary, so the rest of the code matches exhaustively on variants instead of strings
+- Alternative patterns over bare variants (`Shelter | Path | Robot -> Ok(new_position)`)
+- Using a default when a lookup fails (`dict.get(g, p) |> result.unwrap(Crystal)`) so that off-grid squares behave as walls
+- Splitting input into sections with `string.split("\n\n")` and parsing each into a `#(Grid(Square), List(Point))` tuple
+- Writing generic search helpers in `aoc` that share the `SearchAction(a)` reducer interface: `bfs`, and `astar` with a `score: fn(s) -> Int` heuristic argument
+- Using a heuristic as a first-class function that closes over per-region data (`destinations`)
+- Third-party packages: `gleam_deque` for the BFS queue (`from_list`, `pop_front`, `push_back`, `is_empty`) and `gleamy_structures` for the A* priority queue (`new`/`from_list` with a comparator, `push`, `pop`, `is_empty`), added with `gleam add`
+- Module aliasing with `import gleamy/priority_queue.{type Queue} as pq`
+- Passing `int.compare` results through a custom comparator for a min-heap
+- A* bookkeeping with a `Dict(state, depth)` (the "re-expand if reached shallower" rule from DFS) checked at pop time instead of a push-time visited set
+- `gleam/list`: `map2`, `max`, `each`
+- `gleam/dict`: `filter`
+- `gleam/int`: `product`
+- `gleam/option`: `lazy_unwrap`
+- Debugging performance by measuring the search: comparing nodes expanded under different heuristics, and testing `bool.guard` evaluation order (its first branch is evaluated eagerly)

@@ -9,9 +9,8 @@ import gleam/option.{type Option, None, Some}
 import gleam/order
 import gleam/result
 import gleam/set
-import gleam/string
 import grid.{type Grid}
-import point.{type Point, Point}
+import point.{type Point}
 
 const all_pipes = ["-", "|", "F", "L", "7", "J"]
 
@@ -186,15 +185,7 @@ fn update_connected_segments(
 pub fn main() -> Nil {
   let input: Grid(String) =
     aoc.read_input()
-    |> string.trim
-    |> string.split("\n")
-    |> list.index_map(fn(line, y) {
-      line
-      |> string.to_graphemes
-      |> list.index_map(fn(char, x) { #(Point(x, y), char) })
-    })
-    |> list.flatten
-    |> dict.from_list
+    |> grid.parse
 
   // part one
   let filled_grid: Grid(String) =
@@ -218,9 +209,9 @@ pub fn main() -> Nil {
       }
     })
 
-  grid.print_grid(input)
+  grid.print(input)
   io.println("***")
-  grid.print_grid(filled_grid)
+  grid.print(filled_grid)
   io.println(int.to_string(score_grid(filled_grid)))
 
   // part two
@@ -286,7 +277,7 @@ pub fn main() -> Nil {
       False,
     )
   io.println("***")
-  grid.print_grid(completed_grid)
+  grid.print(completed_grid)
   io.println(int.to_string(score_grid(completed_grid)))
 
   Nil

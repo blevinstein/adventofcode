@@ -1,8 +1,12 @@
 import argv
 import gleam/bool
+import gleam/deque.{type Deque}
 import gleam/dict.{type Dict}
+import gleam/int
 import gleam/list.{type ContinueOrStop}
 import gleam/option.{None, Some}
+import gleam/set.{type Set}
+import gleamy/priority_queue.{type Queue} as pq
 import simplifile
 
 /// Reads the file named by the first command-line argument.
@@ -33,7 +37,6 @@ pub type SearchAction(a) {
   StopAll(a)
 }
 
-// tail recursive DFS implementation
 pub fn dfs(
   initial_state: s,
   neighbors: fn(s) -> List(s),
@@ -81,6 +84,123 @@ fn dfs_internal(
         }
         StopBranch(acc) -> {
           dfs_internal(neighbors, acc, visit, depth_seen, stack, depth_aware)
+        }
+        StopAll(acc) -> acc
+      }
+    }
+  }
+}
+
+pub fn bfs(
+  initial_state: s,
+  neighbors: fn(s) -> List(s),
+  initial_acc: a,
+  visit: fn(a, s, List(s)) -> SearchAction(a),
+) -> a {
+  bfs_internal(
+    neighbors,
+    initial_acc,
+    visit,
+    set.from_list([initial_state]),
+    deque.from_list([[initial_state]]),
+  )
+}
+
+fn bfs_internal(
+  neighbors: fn(s) -> List(s),
+  acc: a,
+  visit: fn(a, s, List(s)) -> SearchAction(a),
+  visited: Set(s),
+  queue: Deque(List(s)),
+) -> a {
+  use <- bool.guard(deque.is_empty(queue), acc)
+  let assert Ok(#([current_state, ..path], queue)) = deque.pop_front(queue)
+
+  let outcome = visit(acc, current_state, path)
+  case outcome {
+    Continue(acc) -> {
+      let current_neighbors = neighbors(current_state)
+      let neighbor_paths =
+        list.filter_map(current_neighbors, fn(new_state) {
+          case set.contains(visited, new_state) {
+            True -> Error(Nil)
+            False -> Ok([new_state, current_state, ..path])
+          }
+        })
+      let visited =
+        list.fold(neighbor_paths, visited, fn(visited, path) {
+          let assert [new_state, ..] = path
+          set.insert(visited, new_state)
+        })
+      let queue =
+        neighbor_paths
+        |> list.fold(queue, fn(queue, neighbor_path) {
+          deque.push_back(queue, neighbor_path)
+        })
+      bfs_internal(neighbors, acc, visit, visited, queue)
+    }
+    StopBranch(acc) -> {
+      bfs_internal(neighbors, acc, visit, visited, queue)
+    }
+    StopAll(acc) -> acc
+  }
+}
+
+pub fn astar(
+  initial_state initial_state: s,
+  neighbors neighbors: fn(s) -> List(s),
+  initial_acc initial_acc: a,
+  visit visit: fn(a, s, List(s)) -> SearchAction(a),
+  score score: fn(s) -> Int,
+) -> a {
+  astar_internal(
+    neighbors,
+    initial_acc,
+    visit,
+    dict.new(),
+    pq.from_list([[initial_state]], fn(a, b) {
+      let estimate = fn(path) {
+        let assert [curr_state, ..] = path
+        score(curr_state) + list.length(path)
+      }
+      int.compare(estimate(a), estimate(b))
+    }),
+  )
+}
+
+fn astar_internal(
+  neighbors: fn(s) -> List(s),
+  acc: a,
+  visit: fn(a, s, List(s)) -> SearchAction(a),
+  depth_seen: Dict(s, Int),
+  queue: Queue(List(s)),
+) -> a {
+  use <- bool.guard(pq.is_empty(queue), acc)
+  let assert Ok(#([current_state, ..path], queue)) = pq.pop(queue)
+  let current_depth = list.length(path)
+  case dict.get(depth_seen, current_state) {
+    Ok(d) if d <= current_depth -> {
+      astar_internal(neighbors, acc, visit, depth_seen, queue)
+    }
+    _ -> {
+      let depth_seen = dict.insert(depth_seen, current_state, current_depth)
+      let outcome = visit(acc, current_state, path)
+      case outcome {
+        Continue(acc) -> {
+          let current_neighbors = neighbors(current_state)
+          let neighbor_paths =
+            list.map(current_neighbors, fn(new_state) {
+              [new_state, current_state, ..path]
+            })
+          let queue =
+            neighbor_paths
+            |> list.fold(queue, fn(queue, neighbor_path) {
+              pq.push(queue, neighbor_path)
+            })
+          astar_internal(neighbors, acc, visit, depth_seen, queue)
+        }
+        StopBranch(acc) -> {
+          astar_internal(neighbors, acc, visit, depth_seen, queue)
         }
         StopAll(acc) -> acc
       }

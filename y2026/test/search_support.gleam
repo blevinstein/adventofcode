@@ -2,6 +2,7 @@ import aoc
 import gleam/dict
 import gleam/int
 import gleam/list
+import gleam/option.{type Option, None, Some}
 import gleam/result
 
 /// Neighbors function backed by an adjacency list; unlisted states have none.
@@ -54,4 +55,27 @@ pub fn limit_depth(
 /// Distinct visited states in ascending order.
 pub fn distinct_sorted(visited: List(Int)) -> List(Int) {
   visited |> list.unique |> list.sort(int.compare)
+}
+
+/// Reducer that stops at `goal` with the number of steps taken to reach it.
+pub fn goal_steps(
+  goal: Int,
+) -> fn(Option(Int), Int, List(Int)) -> aoc.SearchAction(Option(Int)) {
+  fn(_, state, path) {
+    case state == goal {
+      True -> aoc.StopAll(Some(list.length(path)))
+      False -> aoc.Continue(None)
+    }
+  }
+}
+
+/// Heuristic that knows nothing.
+pub fn no_estimate(_state: Int) -> Int {
+  0
+}
+
+/// Heuristic backed by a lookup table; unlisted states estimate 0.
+pub fn estimates(table: List(#(Int, Int))) -> fn(Int) -> Int {
+  let lookup = dict.from_list(table)
+  fn(state) { dict.get(lookup, state) |> result.unwrap(0) }
 }

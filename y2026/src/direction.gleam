@@ -1,3 +1,4 @@
+import gleam/list
 import point.{type Point, Point}
 
 pub type Direction {
@@ -30,4 +31,9 @@ pub fn reverse(d: Direction) -> Direction {
     Left -> Right
     Up -> Down
   }
+}
+
+pub fn neighbors(self: Point) -> List(Point) {
+  all
+  |> list.map(fn(d) { point.add(self, unit(d)) })
 }

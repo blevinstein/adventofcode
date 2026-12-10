@@ -91,3 +91,21 @@
 - Third-party package from the wider ecosystem: `gleam_community/maths` (`maths.gcd`)
 - `gleam/dict`: `size`, `keys`, `values`, `has_key`
 - `gleam/set`: `fold`, `size`
+
+## Day 9
+
+- Extracting shared code into small modules with their own types and public constants: `direction.gleam` (an enum type, `pub const all`, and `case`-based `unit`/`reverse`) and `grid.gleam`
+- Parameterised type alias (`pub type Grid(t) = Dict(Point, t)`), used as `Grid(String)`
+- Generic custom type with a payload on every variant (`SearchAction(a)`: `Continue(a)`, `StopBranch(a)`, `StopAll(a)`), so a search reducer returns the accumulator and the control action together
+- Alternative patterns in `case` (`Error(_) | Ok("#") -> ...`), with literal strings nested inside constructor patterns
+- Multi-subject `case` over `Option` values and function results (`Some(True), False -> ...`)
+- `let assert [a, b] = ...` and `let assert [x, ..rest] = ...` for list shapes that must hold; a missed case surfaced as a `let assert` failure on `[]`, which was the debugging signal
+- `use <- bool.guard(cond, early_value)` where the early value is itself a `case` expression returning a `Result`
+- Chaining fallible steps inside `filter_map` with `use x <- result.try(...)`
+- Function return type `Result(List(...), Nil)` for "no useful error, just fail" (pruning a search branch)
+- Tuples as DFS state and accumulator (`#(grid, segments, unknowns)`, `#(end_points, visited)`); threading an accumulator through a nested `aoc.dfs` call inside `dict.fold`
+- `gleam/order`: `break_tie` for multi-key sorting, `reverse` for a descending comparator
+- `gleam/list`: `partition`, `any`, `filter`, plus `sort` with a custom comparator
+- `gleam/dict`: `fold`
+- `gleam/set`: `contains`
+- Debugging a long-running search: `echo` of intermediate state and `gleam run -m <module> -- <file>` on small inputs

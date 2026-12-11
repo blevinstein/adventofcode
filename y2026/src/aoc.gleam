@@ -3,6 +3,7 @@ import gleam/bool
 import gleam/deque.{type Deque}
 import gleam/dict.{type Dict}
 import gleam/int
+import gleam/io
 import gleam/list.{type ContinueOrStop}
 import gleam/option.{None, Some}
 import gleam/set.{type Set}
@@ -237,4 +238,21 @@ pub fn or_die(r: Result(a, e)) -> a {
     Ok(result) -> result
     Error(_) -> panic
   }
+}
+
+const clear_line = "\r\u{001b}[2K"
+
+pub fn progress(message: String) -> Nil {
+  io.print_error(clear_line <> message)
+}
+
+pub fn progress_every(index: Int, every: Int, message: fn() -> String) -> Nil {
+  case index % every == 0 {
+    True -> progress(message())
+    False -> Nil
+  }
+}
+
+pub fn progress_done() -> Nil {
+  io.println_error("")
 }

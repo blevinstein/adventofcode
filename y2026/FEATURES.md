@@ -127,3 +127,16 @@
 - `gleam/int`: `product`
 - `gleam/option`: `lazy_unwrap`
 - Debugging performance by measuring the search: comparing nodes expanded under different heuristics, and testing `bool.guard` evaluation order (its first branch is evaluated eagerly)
+
+## Day 11
+
+- Record update syntax (`Range(..range, from: Some(v))`, `Assignment(..assignment, condition: None)`)
+- Reading a field shared by every variant of a custom type (`cond.value` on `Lt(_) | Gt(_)`)
+- `case` on four subjects at once, with literal integer patterns (`1`, `-1`), constructor patterns, and a guard per arm
+- `gleam/option`: `map`, `values`
+- `gleam/list`: `index_fold`, `reverse`, `drop`, `flat_map` for one-to-many steps
+- `gleam/set`: `Set`, `from_list`, `to_list`, `size`
+- `gleam/order`: matching on `order.Lt`, `order.Eq`, `order.Gt` from a user-supplied comparator
+- A generic binary search over `glearray.Array(a)` taking a `compare: fn(a, a) -> Order` argument
+- Progress output on stderr (`io.print_error`) with `\r` and an erase-line escape, moved into `aoc` as shared helpers
+- Algorithm: piecewise-affine ranges forward, point preimages backward, and a meet-in-the-middle count using sorted points and ranks

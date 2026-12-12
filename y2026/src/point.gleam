@@ -25,6 +25,10 @@ pub fn div(p: Point, s: Int) -> Point {
   Point(p.x / s, p.y / s)
 }
 
+pub fn mod(p: Point, s: Int) -> Point {
+  Point(p.x % s, p.y % s)
+}
+
 pub fn manhattan_dist(self: Point) -> Int {
   int.absolute_value(self.x) + int.absolute_value(self.y)
 }

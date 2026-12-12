@@ -209,6 +209,37 @@ fn astar_internal(
   }
 }
 
+pub fn djikstra(
+  initial_state: s,
+  neighbors: fn(s) -> List(#(s, Int)),
+) -> Dict(s, Int) {
+  let #(result, _) =
+    loop(
+      #(
+        dict.new(),
+        pq.from_list([#(initial_state, 0)], fn(a, b) { int.compare(a.1, b.1) }),
+      ),
+      fn(state, _) {
+        let #(dist, queue) = state
+        use <- bool.guard(pq.is_empty(queue), list.Stop(state))
+        let assert Ok(#(#(node, cost), queue)) = pq.pop(queue)
+        use <- bool.guard(
+          dict.has_key(dist, node),
+          list.Continue(#(dist, queue)),
+        )
+        list.Continue(#(
+          dict.insert(dist, node, cost),
+          neighbors(node)
+            |> list.fold(queue, fn(queue, entry) {
+              let #(neighbor, neighbor_cost) = entry
+              pq.push(queue, #(neighbor, cost + neighbor_cost))
+            }),
+        ))
+      },
+    )
+  result
+}
+
 pub fn loop(acc: a, step: fn(a, Int) -> ContinueOrStop(a)) {
   loop_internal(acc, step, 0)
 }

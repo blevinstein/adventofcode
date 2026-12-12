@@ -140,3 +140,16 @@
 - A generic binary search over `glearray.Array(a)` taking a `compare: fn(a, a) -> Order` argument
 - Progress output on stderr (`io.print_error`) with `\r` and an erase-line escape, moved into `aoc` as shared helpers
 - Algorithm: piecewise-affine ranges forward, point preimages backward, and a meet-in-the-middle count using sorted points and ranks
+
+## Day 12
+
+- Type annotation on a `let` binding for a nested generic type (`let mundane_graphs: Dict(String, Dict(Point, Dict(Point, Int))) = ...`)
+- Using `int.range` as a fold over levels, with a `Dict` as the accumulator that each iteration replaces (`int.range(0, 9, mundane_graphs, fn(prev_graphs, iteration) { ... })`)
+- Integer powers via `int.power` and `float.round`, with `result.map(float.round)` to convert the `Result(Float, Nil)`
+- Modulo with `%` (`point.mod`) alongside `/` for splitting a coordinate into block index and local offset
+- `string.slice` to take a one-character id from a prefix-pattern match
+- Discarding part of a destructured tuple with a named underscore (`let #(_p, costs) = entry`)
+- Weighted shortest paths: `aoc.djikstra`, built on `aoc.loop` and the priority queue, using lazy deletion (push duplicate entries with cumulative cost, skip a popped node already in the distance dict) because the queue has no decrease-key
+- `gleam/set` as a membership index (`set.contains` for stitching and edge filters) replacing `list.contains`
+- Algorithm: hierarchical "portal" summaries. Each room type at each level is reduced to door-to-door costs (`Dict(Point, Dict(Point, Int))`), prunes dead-end doors, and the next level is built by translating child coordinates, stitching adjacent doors at cost 1, and running Dijkstra from each outer door
+- Debugging: validated the hierarchical answer against a brute-force Dijkstra over the expanded cells on a smaller depth (matched at 125x125), then found the remaining mismatch was an off-by-one in the number of expansions
